@@ -2,5 +2,9 @@
   <Project Path="backend/src/MovieArchive.Domain/MovieArchive.Domain.csproj" />
   <Project Path="backend/src/MovieArchive.Application/MovieArchive.Application.csproj" />
   <Project Path="backend/src/MovieArchive.Infrastructure/MovieArchive.Infrastructure.csproj" />
+  <Folder Name="/backend/" />
+  <Folder Name="/backend/tests/">
+    <Project Path="backend/tests/MovieArchive.Domain.Tests/MovieArchive.Domain.Tests.csproj" />
+  </Folder>
   <Project Path="backend/src/MovieArchive.Api/MovieArchive.Api.csproj" />
 </Solution>

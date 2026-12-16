@@ -1,6 +1,10 @@
 using System.Diagnostics;
 using MovieArchive.Api.Observability;
 
+using MovieArchive.Application.Interfaces;
+using MovieArchive.Application.Services;
+using MovieArchive.Infrastructure.Repositories;
+
 var builder = WebApplication.CreateBuilder(args);
 
 // Structured, machine-readable logs, written to stdout.
@@ -16,6 +20,10 @@ builder.Logging.AddJsonConsole(options =>
 
 builder.Services.AddHealthChecks();
 builder.Services.AddMovieArchiveTelemetry(builder.Configuration, builder.Environment);
+
+builder.Services.AddSingleton<IMovieRepository, InMemoryMovieRepository>();
+
+builder.Services.AddScoped<MovieService>();
 
 var app = builder.Build();
 
@@ -37,6 +45,11 @@ app.MapGet("/api/v1/system/ping", (ILogger<Program> logger) =>
 
 // Liveness only. Readiness dependencies (database, etc.) will come later.
 app.MapHealthChecks("/health/live");
+
+app.MapGet("/api/v1/movies", (MovieService movieService) =>
+{
+    return Results.Ok(movieService.GetMovies());
+});
 
 app.Run();
 

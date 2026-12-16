@@ -5,6 +5,7 @@
   <Folder Name="/backend/" />
   <Folder Name="/backend/tests/">
     <Project Path="backend/tests/MovieArchive.Domain.Tests/MovieArchive.Domain.Tests.csproj" />
+    <Project Path="backend/tests/MovieArchive.Infrastructure.Tests/MovieArchive.Infrastructure.Tests.csproj" />
   </Folder>
   <Project Path="backend/src/MovieArchive.Api/MovieArchive.Api.csproj" />
 </Solution>

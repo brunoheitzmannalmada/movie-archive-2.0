@@ -28,6 +28,6 @@ public class InMemoryMovieRepository : IMovieRepository
 
     public IReadOnlyCollection<Movie> GetMovies()
     {
-        return _movies.Values.ToList<Movie>();
+        return [.. _movies.Values];
     }
 }

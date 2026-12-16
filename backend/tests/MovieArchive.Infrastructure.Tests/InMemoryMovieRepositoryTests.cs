@@ -2,6 +2,7 @@
 
 using MovieArchive.Infrastructure.Repositories;
 using MovieArchive.Domain.Entities;
+using MovieArchive.Application.Exceptions;
 
 public class InMemoryMovieRepositoryTests
 {
@@ -32,7 +33,7 @@ public class InMemoryMovieRepositoryTests
         // Act & Assert
         repo.AddMovie(terminator);
 
-        Assert.Throws<ArgumentException>(
+        Assert.Throws<DuplicateMovieException>(
             () => repo.AddMovie(terminator2)
         );
     }

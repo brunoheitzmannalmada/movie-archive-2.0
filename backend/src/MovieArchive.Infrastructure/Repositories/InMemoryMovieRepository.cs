@@ -2,6 +2,7 @@ namespace MovieArchive.Infrastructure.Repositories;
 
 using MovieArchive.Application.Interfaces;
 using MovieArchive.Domain.Entities;
+using MovieArchive.Application.Exceptions;
 
 using System.Collections.Concurrent;
 
@@ -13,10 +14,7 @@ public class InMemoryMovieRepository : IMovieRepository
     {
         if (!_movies.TryAdd(movie.Id, movie))
         {
-            throw new ArgumentException(
-                $"A movie with ID {movie.Id} already exists.",
-                nameof(movie)
-            );
+            throw new DuplicateMovieException(movie.Id);
         }
     }
 

@@ -1,9 +1,11 @@
 using System.Diagnostics;
+using Microsoft.AspNetCore.Diagnostics;
 
 using MovieArchive.Api.Observability;
 using MovieArchive.Application.Interfaces;
 using MovieArchive.Application.Services;
 using MovieArchive.Infrastructure.Repositories;
+using MovieArchive.Application.Exceptions;
 using MovieArchive.Api.DTOs;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -27,6 +29,38 @@ builder.Services.AddSingleton<IMovieRepository, InMemoryMovieRepository>();
 builder.Services.AddScoped<MovieService>();
 
 var app = builder.Build();
+
+app.UseExceptionHandler(errorApp =>
+{
+    errorApp.Run(async context =>
+    {
+        var exception = context.Features
+            .Get<IExceptionHandlerFeature>()?.Error;
+
+        var result = exception switch
+        {
+            DuplicateMovieException => Results.Problem(
+                statusCode: 409,
+                title: "Movie already exists",
+                detail: exception.Message),
+
+            BadHttpRequestException badRequest => Results.Problem(
+                statusCode: badRequest.StatusCode,
+                title: "Invalid HTTP request"),
+
+            ArgumentException => Results.Problem(
+                statusCode: 400,
+                title: "Invalid movie data",
+                detail: exception.Message),
+
+            _ => Results.Problem(
+                statusCode: 500,
+                title: "Internal server error")
+        };
+
+        await result.ExecuteAsync(context);
+    });
+});
 
 // Infrastructure-only endpoint: no movie entities or business rules yet.
 app.MapGet("/api/v1/system/ping", (ILogger<Program> logger) =>

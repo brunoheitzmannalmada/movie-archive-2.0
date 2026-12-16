@@ -1,9 +1,10 @@
 using System.Diagnostics;
-using MovieArchive.Api.Observability;
 
+using MovieArchive.Api.Observability;
 using MovieArchive.Application.Interfaces;
 using MovieArchive.Application.Services;
 using MovieArchive.Infrastructure.Repositories;
+using MovieArchive.Api.DTOs;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -49,6 +50,27 @@ app.MapHealthChecks("/health/live");
 app.MapGet("/api/v1/movies", (MovieService movieService) =>
 {
     return Results.Ok(movieService.GetMovies());
+});
+
+app.MapGet("/api/v1/movies/{id:int}", (int id, MovieService movieService) =>
+{
+    var movie = movieService.GetMovieById(id);
+
+    return movie is not null
+        ? Results.Ok(movie)
+        : Results.NotFound();
+});
+
+app.MapPost("/api/v1/movies",
+    (CreateMovieRequest request, MovieService movieService) =>
+{
+    var movie = movieService.CreateMovie(
+        request.Id,
+        request.Title,
+        request.Year
+    );
+
+    return Results.Created($"/api/v1/movies/{movie.Id}", movie);
 });
 
 app.Run();

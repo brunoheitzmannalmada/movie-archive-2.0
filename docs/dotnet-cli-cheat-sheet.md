@@ -172,3 +172,41 @@ dotnet user-jwts list \
 These tokens are intended for local development and testing only.
 Never commit JWTs or signing keys to the repository.
 
+
+## NuGet Dependency Management and Security Auditing
+
+### Inspect a package dependency graph
+
+Identify why a direct or transitive package is included in a project.
+
+```bash
+dotnet nuget why \
+  backend/src/MovieArchive.Api/MovieArchive.Api.csproj \
+  Microsoft.Bcl.Cryptography
+```
+
+### List direct and transitive dependencies
+
+```bash
+dotnet list MovieArchive.slnx package \
+  --include-transitive
+```
+
+### Audit packages for known vulnerabilities
+
+```bash
+dotnet list MovieArchive.slnx package \
+  --vulnerable --include-transitive
+```
+
+### Force a restore with security auditing enabled
+
+```bash
+DOTNET_SYSTEM_NET_DISABLEIPV6=1 \
+  dotnet restore MovieArchive.slnx \
+  --force \
+  --no-http-cache \
+  -p:NuGetAudit=true \
+  -p:NuGetAuditMode=all
+```
+

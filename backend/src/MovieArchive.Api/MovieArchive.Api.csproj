@@ -1,9 +1,11 @@
-<Project Sdk="Microsoft.NET.Sdk.Web">
+﻿<Project Sdk="Microsoft.NET.Sdk.Web"><PropertyGroup>  <UserSecretsId>cfa36c68-4efe-47bc-bbaf-7d70cefd8948</UserSecretsId>
+  </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="../MovieArchive.Application/MovieArchive.Application.csproj" />
     <ProjectReference Include="../MovieArchive.Infrastructure/MovieArchive.Infrastructure.csproj" />
   </ItemGroup>
   <ItemGroup>
+    <PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" Version="10.0.16" />
     <PackageReference Include="OpenTelemetry.Extensions.Hosting" Version="1.21.0" />
     <PackageReference Include="OpenTelemetry.Instrumentation.AspNetCore" Version="1.21.0" />
     <PackageReference Include="OpenTelemetry.Exporter.Console" Version="1.21.0" />

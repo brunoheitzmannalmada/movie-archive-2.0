@@ -1,5 +1,6 @@
 using System.Diagnostics;
 using Microsoft.AspNetCore.Diagnostics;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
 
 using MovieArchive.Api.Observability;
 using MovieArchive.Application.Interfaces;
@@ -27,6 +28,19 @@ builder.Services.AddMovieArchiveTelemetry(builder.Configuration, builder.Environ
 builder.Services.AddSingleton<IMovieRepository, InMemoryMovieRepository>();
 
 builder.Services.AddScoped<MovieService>();
+
+builder.Services
+    .AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
+    .AddJwtBearer();
+
+builder.Services.AddAuthorization(options =>
+{
+    options.AddPolicy("MoviesWrite", policy =>
+    {
+        policy.RequireAuthenticatedUser();
+        policy.RequireRole("Admin");
+    });
+});
 
 var app = builder.Build();
 
@@ -61,6 +75,9 @@ app.UseExceptionHandler(errorApp =>
         await result.ExecuteAsync(context);
     });
 });
+
+app.UseAuthentication();
+app.UseAuthorization();
 
 // Infrastructure-only endpoint: no movie entities or business rules yet.
 app.MapGet("/api/v1/system/ping", (ILogger<Program> logger) =>
@@ -105,7 +122,7 @@ app.MapPost("/api/v1/movies",
     );
 
     return Results.Created($"/api/v1/movies/{movie.Id}", movie);
-});
+}).RequireAuthorization("MoviesWrite");
 
 app.Run();
 

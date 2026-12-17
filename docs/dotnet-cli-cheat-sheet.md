@@ -137,3 +137,38 @@ git diff --cached --stat
 - [.NET CLI documentation](https://learn.microsoft.com/dotnet/core/tools/)
 
 The Application test project, Moq installation and standalone kata commands are illustrative examples, not prerequisites for building the existing solution. Run a restore after creating projects or changing dependencies before using `--no-restore`.
+
+## JWT Authentication (Local Development)
+
+### Create an administrator JWT
+
+```bash
+dotnet user-jwts create \
+  --project backend/src/MovieArchive.Api/MovieArchive.Api.csproj \
+  --name Bruno \
+  --role Admin \
+  --audience movie-archive-api \
+  --valid-for 1h
+```
+
+### Create a regular user JWT
+
+```bash
+dotnet user-jwts create \
+  --project backend/src/MovieArchive.Api/MovieArchive.Api.csproj \
+  --name Visitor \
+  --role User \
+  --audience movie-archive-api \
+  --valid-for 1h
+```
+
+### List generated JWTs
+
+```bash
+dotnet user-jwts list \
+  --project backend/src/MovieArchive.Api/MovieArchive.Api.csproj
+```
+
+These tokens are intended for local development and testing only.
+Never commit JWTs or signing keys to the repository.
+

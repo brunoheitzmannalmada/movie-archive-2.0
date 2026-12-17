@@ -98,9 +98,9 @@ app.MapGet("/api/v1/system/ping", (ILogger<Program> logger) =>
 // Liveness only. Readiness dependencies (database, etc.) will come later.
 app.MapHealthChecks("/health/live");
 
-app.MapGet("/api/v1/movies", (MovieService movieService) =>
+app.MapGet("/api/v1/movies", (int? decade, MovieService movieService) =>
 {
-    return Results.Ok(movieService.GetMovies());
+    return Results.Ok(movieService.GetMovies(decade));
 });
 
 app.MapGet("/api/v1/movies/{id:int}", (int id, MovieService movieService) =>

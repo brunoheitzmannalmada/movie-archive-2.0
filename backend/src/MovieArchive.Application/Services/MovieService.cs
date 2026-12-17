@@ -18,5 +18,20 @@ public class MovieService(IMovieRepository movieRepository)
 
     public Movie? GetMovieById(int id) => _movieRepository.GetById(id);
 
-    public IReadOnlyCollection<Movie> GetMovies() => _movieRepository.GetMovies();
+    public IReadOnlyCollection<Movie> GetMovies(int? decade = null)
+    {
+        if (decade is not null && (decade < 1 || decade % 10 != 0))
+        {
+            throw new ArgumentException(
+                "Invalid decade",
+                nameof(decade)
+            );
+        }
+
+        var movies = _movieRepository.GetMovies();
+
+        return decade is null
+            ? movies
+            : movies.Where(x => x.Decade == decade.Value).ToArray();
+    }
 }

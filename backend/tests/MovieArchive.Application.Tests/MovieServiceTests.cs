@@ -118,4 +118,74 @@ public class MovieServiceTests
             Times.Never()
         );
     }
+
+    [Fact]
+    public void GetMovies_WithDecade_ShouldReturnOnlyMatchingMovies()
+    {
+        // Arrange
+        var repositoryMock = new Mock<IMovieRepository>();
+        repositoryMock
+            .Setup(r => r.GetMovies())
+            .Returns(
+            [
+               new(1, "The Terminator", 1984),
+               new(2, "Terminator 2: Judgment Day", 1991),
+               new(3, "Terminator 3: Rise of the Machines", 2003),
+               new(4, "RoboCop", 1987)
+            ]);
+
+        var service = new MovieService(repositoryMock.Object);
+
+        // Act
+        var result = service.GetMovies(1980);
+
+        // Assert
+        Assert.Equal(2, result.Count);
+        Assert.All(result, movie => Assert.Equal(1980, movie.Decade));
+    }
+
+    [Fact]
+    public void GetMovies_WithDecadeWithoutMovies_ShouldReturnEmptyCollection()
+    {
+        // Arrange
+        var repositoryMock = new Mock<IMovieRepository>();
+        repositoryMock
+            .Setup(r => r.GetMovies())
+            .Returns([]);
+
+        var service = new MovieService(repositoryMock.Object);
+
+        // Act
+        var result = service.GetMovies(1990);
+
+        // Assert
+        Assert.Empty(result);
+    }
+
+    [Theory]
+    [InlineData(0)]
+    [InlineData(-1980)]
+    [InlineData(1986)]
+    [InlineData(1993)]
+    [InlineData(2005)]
+    public void GetMovies_WithInvalidDecade_ShouldThrowArgumentException(int decade)
+    {
+        // Arrange
+        var repositoryMock = new Mock<IMovieRepository>();
+        repositoryMock
+            .Setup(r => r.GetMovies())
+            .Returns([]);
+
+        var service = new MovieService(repositoryMock.Object);
+
+        // Act & Assert
+        Assert.Throws<ArgumentException>(
+            () => service.GetMovies(decade)
+        );
+
+        repositoryMock.Verify(
+            r => r.GetMovies(),
+            Times.Never
+        );
+    }
 }
